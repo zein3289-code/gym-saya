@@ -1257,7 +1257,20 @@ if (btnInstall) btnInstall.addEventListener("click", async () => {
 });
 window.addEventListener("appinstalled", () => { const c = $("card-install"); if (c) c.hidden = true; });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  /* Update otomatis: cek versi baru tiap aplikasi dibuka (abaikan cache HTTP
+     untuk sw.js), lalu muat ulang sekali saat versi baru mengambil alih,
+     supaya perbaikan tidak tertahan versi lama di HP. Pemasangan pertama
+     tidak memuat ulang. */
+  const adaControllerLama = !!navigator.serviceWorker.controller;
+  let sedangMuatUlang = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!adaControllerLama || sedangMuatUlang) return;
+    sedangMuatUlang = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(reg => reg.update())
+    .catch(() => {});
 }
 
 /* Ekspor untuk pengujian Node */

@@ -1,5 +1,5 @@
 /* Service worker: cache app shell agar bisa dibuka offline. */
-const CACHE = "gym-saya-v31";
+const CACHE = "gym-saya-v32";
 const ASSETS = [
   ".",
   "index.html",
@@ -215,6 +215,22 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  /* File inti aplikasi: jaringan dulu supaya perbaikan langsung terpakai,
+     cache hanya cadangan saat offline. Gambar/ikon: cache dulu. */
+  const fileInti = event.request.mode === "navigate" ||
+    /\/(index\.html|styles\.css|app\.js|manifest\.webmanifest)$/.test(url.pathname) ||
+    url.pathname.endsWith("/gym-saya/") || url.pathname.endsWith("/");
+  if (fileInti) {
+    event.respondWith(
+      fetch(event.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        return res;
+      }).catch(() => caches.match(event.request).then(hit => hit || caches.match("index.html")))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
       const copy = res.clone();
