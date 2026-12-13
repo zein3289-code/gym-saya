@@ -19,6 +19,13 @@
     <h1 id="hero-title">Split <span>—</span></h1>
     <p id="hero-overload">Overload dalam — minggu</p>
     <span class="overload-badge" id="hero-badge" hidden>Waktunya Overload</span>
+    <div id="latihan-empty" class="empty hero-empty" hidden>
+      <p>Belum ada split. Buat split pertamamu, beri nama bebas, lalu isi gerakannya.</p>
+      <button type="button" class="btn-primary" id="btn-goto-split">Buat Split</button>
+    </div>
+  </header>
+  <!-- Kotak Mulai Latihan terpisah di bawah kotak Split: lebar sama, tinggi lebih kecil -->
+  <section class="workout-start" aria-label="Mulai latihan">
     <button type="button" class="start-workout-btn" id="btn-mulai-latihan"
             aria-expanded="false" aria-controls="exercise-panel">
       <span id="start-workout-label">Mulai Latihan</span>
@@ -35,11 +42,7 @@
     <button type="button" class="finish-workout-btn" id="btn-latihan-selesai" hidden>
       <span aria-hidden="true">✓</span> Latihan Selesai
     </button>
-    <div id="latihan-empty" class="empty hero-empty" hidden>
-      <p>Belum ada split. Buat split pertamamu, beri nama bebas, lalu isi gerakannya.</p>
-      <button type="button" class="btn-primary" id="btn-goto-split">Buat Split</button>
-    </div>
-  </header>
+  </section>
   <div class="anatomy-wrap">
     <div class="anatomy-floor" aria-hidden="true"></div><div class="anatomy-shine" aria-hidden="true"></div>
     <figure class="anatomy" id="anatomy-latihan" aria-label="Anatomi otot split yang dipilih"></figure>
