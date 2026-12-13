@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#03195b">
+<meta name="theme-color" content="#0E0E10">
 <title>Gym Saya</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,6 +19,26 @@
     <h1 id="hero-title">Split <span>—</span></h1>
     <p id="hero-overload">Overload dalam — minggu</p>
     <span class="overload-badge" id="hero-badge" hidden>Waktunya Overload</span>
+    <button type="button" class="start-workout-btn" id="btn-mulai-latihan"
+            aria-expanded="false" aria-controls="exercise-panel">
+      <span id="start-workout-label">Mulai Latihan</span>
+      <small id="start-workout-meta"></small>
+      <i aria-hidden="true">›</i>
+    </button>
+    <div class="exercise-panel" id="exercise-panel" hidden>
+      <ul class="exercises" id="exercise-cards"></ul>
+      <div class="exercise-empty" id="exercise-empty" hidden>
+        <p>Split ini belum ada gerakannya.</p>
+        <button type="button" class="btn-secondary" id="btn-tambah-dari-latihan">Tambah Gerakan</button>
+      </div>
+    </div>
+    <button type="button" class="finish-workout-btn" id="btn-latihan-selesai" hidden>
+      <span aria-hidden="true">✓</span> Latihan Selesai
+    </button>
+    <div id="latihan-empty" class="empty hero-empty" hidden>
+      <p>Belum ada split. Buat split pertamamu, beri nama bebas, lalu isi gerakannya.</p>
+      <button type="button" class="btn-primary" id="btn-goto-split">Buat Split</button>
+    </div>
   </header>
   <div class="anatomy-wrap">
     <div class="anatomy-floor" aria-hidden="true"></div><div class="anatomy-shine" aria-hidden="true"></div>
@@ -28,12 +48,6 @@
     </button>
     <span class="rotate-hint" aria-hidden="true">‹ geser untuk memutar 3D ›</span>
   </div>
-  <div id="latihan-empty" class="empty" hidden>
-    <p>Belum ada split. Buat split pertamamu, beri nama bebas, lalu isi gerakannya.</p>
-    <button type="button" class="btn-primary" id="btn-goto-split">Buat Split</button>
-  </div>
-  <ul class="exercises" id="exercise-cards"></ul>
-  <div class="dots" id="exercise-dots" aria-hidden="true"></div>
   <p class="signature"><span class="signature-d" aria-hidden="true">D</span>by Dikky</p>
 </main>
 

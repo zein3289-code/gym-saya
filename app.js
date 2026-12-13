@@ -470,7 +470,24 @@ function setupAnatomyRotation(name, getView, applyView) {
 
 /* ---------- Layar Latihan ---------- */
 let latihanView = "front";
+let latihanListOpen = false;
 setupAnatomyRotation("latihan", () => latihanView, v => { latihanView = v; renderLatihan(); });
+$("btn-mulai-latihan").addEventListener("click", () => {
+  latihanListOpen = !latihanListOpen;
+  renderLatihan();
+});
+$("btn-latihan-selesai").addEventListener("click", () => {
+  const n = new Date();
+  kalenderTahun = n.getFullYear(); kalenderBulan = n.getMonth();
+  kalenderDipilih = kunciHari();
+  showScreen("kalender");
+});
+$("btn-tambah-dari-latihan").addEventListener("click", () => {
+  const split = splitAktif();
+  if (!split) return;
+  editSplitId = split.id;
+  showScreen("edit");
+});
 
 function renderLatihan() {
   const split = splitAktif();
@@ -480,12 +497,15 @@ function renderLatihan() {
     (split && s.id === split.id ? "is-active" : "") + "\">" + esc(s.name) + "</button>"
   ).join("");
   chips.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    if (state.activeSplitId !== b.dataset.id) latihanListOpen = false;
     state.activeSplitId = b.dataset.id; simpan(); renderLatihan();
   }));
 
   $("latihan-empty").hidden = !!split;
-  $("exercise-cards").style.display = split ? "" : "none";
-  $("exercise-dots").style.display = split ? "" : "none";
+  $("btn-mulai-latihan").hidden = !split;
+  $("exercise-panel").hidden = !split || !latihanListOpen;
+  $("btn-mulai-latihan").setAttribute("aria-expanded", split && latihanListOpen ? "true" : "false");
+  $("start-workout-label").textContent = latihanListOpen ? "Tutup Daftar Gerakan" : "Mulai Latihan";
 
   if (!split) {
     $("hero-title").innerHTML = "Split <span>—</span>";
@@ -493,7 +513,9 @@ function renderLatihan() {
     $("hero-badge").hidden = true;
     $("anatomy-latihan").innerHTML = anatomySVG(latihanView, new Set(), null);
     $("exercise-cards").innerHTML = "";
-    $("exercise-dots").innerHTML = "";
+    $("exercise-empty").hidden = true;
+    $("start-workout-meta").textContent = "";
+    $("btn-latihan-selesai").hidden = true;
     return;
   }
 
@@ -512,6 +534,15 @@ function renderLatihan() {
       : "Overload dalam " + Math.ceil(hari / 7) + " minggu";
   }
 
+  const doneCount = split.exercises.filter(ex => gerakanSelesai(split.id, ex.id)).length;
+  $("start-workout-meta").textContent = split.exercises.length
+    ? doneCount + "/" + split.exercises.length + " selesai"
+    : "belum ada gerakan";
+  $("exercise-empty").hidden = split.exercises.length > 0;
+  /* Semua gerakan centang hijau -> tombol Latihan Selesai muncul. */
+  $("btn-latihan-selesai").hidden =
+    !(split.exercises.length > 0 && doneCount === split.exercises.length);
+
   const active = new Set(split.exercises.map(ex => ex.otot));
   $("anatomy-latihan").innerHTML = anatomySVG(latihanView, active, null);
 
@@ -519,11 +550,11 @@ function renderLatihan() {
     const done = gerakanSelesai(split.id, ex.id);
     return "<li class=\"exercise" + (done ? " is-done" : "") + "\" data-id=\"" + ex.id +
       "\" role=\"button\" tabindex=\"0\" aria-label=\"" + esc(ex.nama) + (done ? ", sudah selesai" : "") + "\">" +
+      "<span class=\"exercise-main\"><span class=\"exercise-name\">" + esc(ex.nama) + "</span>" +
+      "<small>" + ex.repMin + "–" + ex.repMax + " repetisi • " + esc(ex.otot) + "</small></span>" +
+      "<strong>" + formatBeban(ex.beban) + " " + esc(ex.satuan) + "</strong>" +
       (done ? "<i class=\"done-badge\" title=\"Sudah selesai\">✓</i>"
-            : (latihanDue(ex) ? "<i class=\"due-badge\" title=\"Waktunya overload\"></i>" : "")) +
-      "<span>" + esc(ex.nama) + "</span>" +
-      "<div><strong>" + formatBeban(ex.beban) + " " + esc(ex.satuan) + "</strong><br>" +
-      "<small>" + ex.repMin + "–" + ex.repMax + " repetisi</small></div>" +
+            : (latihanDue(ex) ? "<i class=\"due-badge\" title=\"Waktunya overload\"></i>" : "<i class=\"exercise-chevron\" aria-hidden=\"true\">›</i>")) +
     "</li>";
   }).join("");
   $("exercise-cards").querySelectorAll(".exercise").forEach(card => {
@@ -531,17 +562,7 @@ function renderLatihan() {
     card.addEventListener("click", open);
     card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
-  updateDots();
 }
-function updateDots() {
-  const list = $("exercise-cards");
-  const cards = list.children.length;
-  const pages = Math.max(1, Math.ceil(cards / 3));
-  const idx = cards ? Math.min(pages - 1, Math.round(list.scrollLeft / Math.max(1, list.clientWidth))) : 0;
-  $("exercise-dots").innerHTML = Array.from({length: pages}, (_, i) =>
-    "<i class=\"" + (i === idx ? "is-active" : "") + "\"></i>").join("");
-}
-$("exercise-cards").addEventListener("scroll", () => requestAnimationFrame(updateDots), { passive: true });
 
 
 /* Ilustrasi gerakan: persis bila ada, selain itu contoh grup otot utamanya */
