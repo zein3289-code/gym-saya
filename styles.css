@@ -807,3 +807,45 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* Chips serupa di layar lain: jangan menyusut juga */
 .split-chips { flex: none; min-height: 46px; align-items: center; padding-top: 4px; padding-bottom: 6px; }
 .muscle-chips { flex: none; }
+
+/* Perbaikan iOS (screenshot Dikky 13 Des 2026): anatomi sangat besar,
+   menembus kartu/menu bawah; kalender overflow ke kanan.
+   Penyebab: tinggi SVG anatomi bergantung height:100% yang di iOS Safari
+   tidak terkunci sehingga SVG meluber dari wadahnya; grid kalender
+   kolomnya melebar karena lebar minimum tombol. Kunci semuanya. */
+html, body { overflow-x: hidden; max-width: 100%; }
+.screen { width: 100%; min-width: 0; }
+.anatomy-wrap {
+  flex: none !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  border-radius: 32px;
+}
+.anatomy {
+  height: min(46dvh, 430px) !important;
+  min-height: 0 !important;
+  max-height: 430px;
+  width: 100%;
+  overflow: hidden;
+}
+.anatomy-report { height: min(52dvh, 480px) !important; max-height: 480px; }
+.anatomy svg {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%;
+  display: block;
+}
+.kalender-card { min-width: 0; overflow: hidden; }
+.kalender-weekdays, .kalender-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  width: 100%;
+  max-width: 100%;
+}
+.kalender-weekdays span { min-width: 0; overflow: hidden; }
+.kalender-day {
+  min-width: 0 !important;
+  width: 100%;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
