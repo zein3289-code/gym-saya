@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03195b">
+<title>Gym Saya</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LAYAR LATIHAN ============ -->
+<main class="screen latihan-screen" id="screen-latihan">
+  <div class="split-chips" id="split-chips" role="tablist" aria-label="Pilih split"></div>
+  <header class="hero">
+    <h1 id="hero-title">Split <span>—</span></h1>
+    <p id="hero-overload">Overload dalam — minggu</p>
+    <span class="overload-badge" id="hero-badge" hidden>Waktunya Overload</span>
+  </header>
+  <div class="anatomy-wrap">
+    <div class="anatomy-floor" aria-hidden="true"></div><div class="anatomy-shine" aria-hidden="true"></div>
+    <figure class="anatomy" id="anatomy-latihan" aria-label="Anatomi otot split yang dipilih"></figure>
+    <button type="button" class="rotate-btn" id="rotate-latihan" aria-label="Putar anatomi latihan, sekarang tampak depan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg><span>Putar</span><strong id="rotate-label-latihan">Depan</strong>
+    </button>
+    <span class="rotate-hint" aria-hidden="true">‹ geser untuk memutar 3D ›</span>
+  </div>
+  <div id="latihan-empty" class="empty" hidden>
+    <p>Belum ada split. Buat split pertamamu, beri nama bebas, lalu isi gerakannya.</p>
+    <button type="button" class="btn-primary" id="btn-goto-split">Buat Split</button>
+  </div>
+  <ul class="exercises" id="exercise-cards"></ul>
+  <div class="dots" id="exercise-dots" aria-hidden="true"></div>
+  <p class="signature"><span class="signature-d" aria-hidden="true">D</span>by Dikky</p>
+</main>
+
+<!-- ============ LAYAR DETAIL GERAKAN ============ -->
+<main class="screen detail-screen" id="screen-detail" hidden>
+  <button type="button" class="btn-back" id="btn-back-latihan">‹ Latihan</button>
+  <figure class="detail-illustration">
+    <img id="detail-illustration" alt="Ilustrasi gerakan">
+    <figcaption id="detail-illustration-caption"></figcaption>
+  </figure>
+  <h1 class="screen-title" id="detail-title">Gerakan</h1>
+  <p class="hint" id="detail-sub"></p>
+  <section class="card target-card">
+    <span class="target-label">Target repetisi</span>
+    <strong class="target-value" id="detail-rep">4–6</strong>
+    <span class="target-note">Ikut data awal / overload, tidak diedit di sini</span>
+  </section>
+  <section class="card target-card">
+    <span class="target-label">Target beban</span>
+    <strong class="target-value" id="detail-beban">40 kg</strong>
+    <span class="target-note">Ikut data awal / overload, tidak diedit di sini</span>
+  </section>
+  <section class="card stopwatch-card">
+    <span class="target-label">Stopwatch rest</span>
+    <time class="stopwatch-time" id="detail-time">01:30</time>
+    <div class="row stopwatch-inputs">
+      <label>Menit <input id="input-rest-menit" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1"></label>
+      <span class="unit-label">:</span>
+      <label>Detik <input id="input-rest-detik" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="30"></label>
+    </div>
+    <div class="chip-row preset-row" id="rest-presets">
+      <button type="button" data-detik="60">1:00</button>
+      <button type="button" data-detik="90">1:30</button>
+      <button type="button" data-detik="120">2:00</button>
+      <button type="button" data-detik="180">3:00</button>
+    </div>
+    <div class="row stopwatch-actions">
+      <button type="button" class="btn-primary" id="btn-rest-toggle">Mulai</button>
+      <button type="button" class="btn-secondary" id="btn-rest-reset">Reset</button>
+    </div>
+  </section>
+  <button type="button" class="btn-primary btn-big btn-selesai" id="btn-selesai-gerakan">✓ Selesai</button>
+</main>
+
+<!-- ============ LAYAR SPLIT ============ -->
+<main class="screen" id="screen-split" hidden>
+  <h1 class="screen-title">Split Saya</h1>
+  <div id="split-list"></div>
+  <form id="form-split-baru" class="card form-card">
+    <label for="input-split-nama">Nama split baru (bebas)</label>
+    <input id="input-split-nama" type="text" placeholder="Mis. Upper, Lower, Push…" autocomplete="off" required>
+    <button type="submit" class="btn-primary">+ Buat Split Baru</button>
+  </form>
+</main>
+
+<!-- ============ LAYAR EDIT SPLIT ============ -->
+<main class="screen" id="screen-edit" hidden>
+  <button type="button" class="btn-back" id="btn-back-split">‹ Split</button>
+  <h1 class="screen-title" id="edit-title">Edit Split</h1>
+  <form id="form-rename-split" class="card form-card">
+    <label for="input-rename-split">Nama split</label>
+    <div class="row">
+      <input id="input-rename-split" type="text" autocomplete="off" required>
+      <button type="submit" class="btn-secondary">Simpan</button>
+    </div>
+  </form>
+  <div id="edit-exercise-list"></div>
+  <div class="card form-card">
+    <label for="input-interval-edit">Overload tiap berapa minggu?</label>
+    <div class="row">
+      <input id="input-interval-edit" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="preview-interval-edit">
+      <span class="unit-label">minggu</span>
+    </div>
+    <p class="input-preview" id="preview-interval-edit" aria-live="polite">Overload tiap — minggu</p>
+    <p class="hint">Interval ini berlaku untuk semua split. Besar kenaikan beban tidak dipatok — kamu edit manual saat waktunya tiba.</p>
+  </div>
+  <button type="button" class="btn-primary btn-big" id="btn-tambah-gerakan">+ Tambah Gerakan</button>
+  <button type="button" class="btn-danger" id="btn-hapus-split">Hapus Split Ini</button>
+</main>
+
+<!-- ============ LAYAR REPORT ============ -->
+<main class="screen" id="screen-report" hidden>
+  <h1 class="screen-title">Report</h1>
+  <div class="anatomy-wrap">
+    <div class="anatomy-floor" aria-hidden="true"></div><div class="anatomy-shine" aria-hidden="true"></div>
+    <figure class="anatomy anatomy-report" id="anatomy-report" aria-label="Anatomi otot, ketuk otot untuk melihat progres"></figure>
+    <button type="button" class="rotate-btn" id="rotate-report" aria-label="Putar anatomi report, sekarang tampak depan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg><span>Putar</span><strong id="rotate-label-report">Depan</strong>
+    </button>
+    <span class="rotate-hint" aria-hidden="true">‹ geser untuk memutar 3D ›</span>
+  </div>
+  <p class="hint center">Putar 3D lalu ketuk ototnya, atau pilih nama otot di bawah</p>
+  <div class="muscle-chips" id="muscle-chips" aria-label="Pilih otot"></div>
+  <div id="report-detail"></div>
+</main>
+
+<!-- ============ LAYAR KALENDER ============ -->
+<main class="screen" id="screen-kalender" hidden>
+  <h1 class="screen-title">Kalender Latihan</h1>
+  <section class="card kalender-card">
+    <div class="kalender-head">
+      <button type="button" class="btn-mini" id="btn-kalender-prev" aria-label="Bulan sebelumnya">‹</button>
+      <h2 id="kalender-bulan">—</h2>
+      <button type="button" class="btn-mini" id="btn-kalender-next" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <div class="kalender-weekdays" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+    <div class="kalender-grid" id="kalender-grid" role="grid" aria-label="Kalender latihan"></div>
+    <p class="hint kalender-legend"><span class="kalender-dot-legend"></span> Tanggal bertanda = sudah latihan. Ketuk tanggal hanya untuk melihat split dan gerakannya. Tanda hanya tercatat otomatis hari ini saat tombol Selesai ditekan; tanggal lain tidak bisa ditambah, diubah, atau dihapus manual.</p>
+    <button type="button" class="btn-secondary" id="btn-kalender-hari-ini">Ke Bulan Ini</button>
+  </section>
+  <div id="kalender-detail"></div>
+</main>
+
+<!-- ============ LAYAR DATA ============ -->
+<main class="screen" id="screen-data" hidden>
+  <h1 class="screen-title">Data</h1>
+  <section class="card" id="card-install" hidden>
+    <h2>Pasang Aplikasi</h2>
+    <p>Pasang Gym Saya di layar utama HP, dibuka seperti aplikasi dan bisa offline.</p>
+    <button type="button" class="btn-primary" id="btn-install">Pasang di Layar Utama</button>
+  </section>
+  <section class="card">
+    <h2>Backup Data</h2>
+    <p>Buat cadangan semua data gym kamu dalam satu file JSON, simpan di tempat aman.</p>
+    <button type="button" class="btn-primary" id="btn-backup">Unduh File Backup</button>
+  </section>
+  <section class="card">
+    <h2>Restore Data</h2>
+    <p>Pulihkan data dari file backup JSON yang pernah disimpan. Data sekarang akan diganti.</p>
+    <label class="btn-secondary btn-file" for="input-restore">Pilih File Restore</label>
+    <input id="input-restore" type="file" accept="application/json,.json" hidden>
+  </section>
+  <section class="card form-card">
+    <h2>Data Awal</h2>
+    <label for="input-interval-data">Interval overload (minggu)</label>
+    <input id="input-interval-data" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="preview-interval-data">
+    <p class="input-preview" id="preview-interval-data" aria-live="polite">Overload tiap — minggu</p>
+    <label for="select-satuan-default">Satuan beban bawaan</label>
+    <select id="select-satuan-default">
+      <option value="kg">kg</option>
+      <option value="plate">plate</option>
+    </select>
+    <p class="hint" id="data-summary"></p>
+  </section>
+  <button type="button" class="btn-danger" id="btn-reset-data">Hapus Semua Data</button>
+  <p class="signature signature-data"><span class="signature-d" aria-hidden="true">D</span>Karya Dikky Hammad Fauzan</p>
+</main>
+
+<!-- ============ MENU BAWAH ============ -->
+<nav class="bottom-nav" id="bottom-nav" aria-label="Menu utama">
+  <a href="#" data-screen="latihan" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+    <span>Latihan</span>
+  </a>
+  <a href="#" data-screen="split">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg>
+    <span>Split</span>
+  </a>
+  <a href="#" data-screen="report">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+    <span>Report</span>
+  </a>
+  <a href="#" data-screen="kalender">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15.5l2 2 4-4"/></svg>
+    <span>Kalender</span>
+  </a>
+  <a href="#" data-screen="data">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+    <span>Data</span>
+  </a>
+</nav>
+
+<!-- ============ MODAL PILIH GERAKAN ============ -->
+<div class="modal" id="modal-picker" hidden role="dialog" aria-modal="true" aria-labelledby="picker-title">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="picker-title">Tambah Gerakan</h2>
+      <button type="button" class="btn-close" id="btn-close-picker" aria-label="Tutup">✕</button>
+    </div>
+    <input id="input-search" type="search" placeholder="Cari gerakan…" autocomplete="off">
+    <div class="chip-row" id="muscle-filter"></div>
+    <ul class="picker-list" id="picker-list"></ul>
+    <form id="form-gerakan-manual" class="form-card manual-form">
+      <h3>Gerakan tidak ada? Tambah manual</h3>
+      <input id="input-manual-nama" type="text" placeholder="Nama gerakan" autocomplete="off" required>
+      <select id="select-manual-otot" aria-label="Otot utama"></select>
+      <button type="submit" class="btn-secondary">Tambah Gerakan Manual</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL SETUP / EDIT GERAKAN ============ -->
+<div class="modal" id="modal-exercise" hidden role="dialog" aria-modal="true" aria-labelledby="exercise-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="exercise-modal-title">Gerakan</h2>
+      <button type="button" class="btn-close" id="btn-close-exercise" aria-label="Tutup">✕</button>
+    </div>
+    <p class="hint" id="exercise-modal-sub"></p>
+    <form id="form-exercise" class="form-card">
+      <label for="input-beban">Beban saat ini</label>
+      <div class="row beban-row">
+        <input id="input-beban" type="text" inputmode="decimal" autocomplete="off" placeholder="Mis. 40" required>
+        <select id="select-satuan" aria-label="Satuan beban">
+          <option value="kg">kg</option>
+          <option value="plate">plate</option>
+        </select>
+      </div>
+      <label>Range repetisi</label>
+      <div class="row">
+        <input id="input-rep-min" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Repetisi minimum" aria-describedby="preview-repetisi" required>
+        <span class="unit-label">–</span>
+        <input id="input-rep-max" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Repetisi maksimum" aria-describedby="preview-repetisi" required>
+      </div>
+      <p class="input-preview" id="preview-repetisi" aria-live="polite">Repetisi: — kali</p>
+      <p class="hint" id="exercise-history"></p>
+      <button type="submit" class="btn-primary btn-big" id="btn-save-exercise">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
