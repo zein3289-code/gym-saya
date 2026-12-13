@@ -772,3 +772,38 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   box-shadow: inset 0 1px 2px rgb(255 255 255 / .75), 0 4px 12px rgb(25 81 252 / .5);
 }
 .signature-data { margin: 10px 0 0; font-size: 12px; }
+
+/* Perbaikan chips filter tidak terlihat (laporan Dikky): baris chips di modal
+   flex-column menyusut karena overflow-x membuat min-height 0, jadi chips
+   terpotong walau bisa dipencet. Kunci tinggi dan buat gaya biru kaca jelas. */
+.modal-sheet > * { flex-shrink: 0; }
+.chip-row {
+  flex: none;
+  min-height: 46px;
+  align-items: center;
+  padding: 4px 2px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.chip-row button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+  color: var(--ice, #cbe9fd);
+  background: linear-gradient(150deg, rgb(25 81 252 / .38), rgb(3 25 91 / .85));
+  border: 1.5px solid rgb(55 129 252 / .65);
+  box-shadow: inset 0 1px 1px rgb(203 233 253 / .35), 0 6px 16px rgb(0 0 0 / .35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.chip-row button.is-active {
+  background: linear-gradient(135deg, #3781fc, #1951fc 55%, #0b2cb1);
+  border-color: #cbe9fd;
+  color: #fff;
+  box-shadow: 0 8px 20px rgb(25 81 252 / .5), inset 0 1px 1px rgb(255 255 255 / .4);
+}
+/* Chips serupa di layar lain: jangan menyusut juga */
+.split-chips { flex: none; min-height: 46px; align-items: center; padding-top: 4px; padding-bottom: 6px; }
+.muscle-chips { flex: none; }

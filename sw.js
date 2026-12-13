@@ -1,5 +1,5 @@
 /* Service worker: cache app shell agar bisa dibuka offline. */
-const CACHE = "gym-saya-v30";
+const CACHE = "gym-saya-v31";
 const ASSETS = [
   ".",
   "index.html",
