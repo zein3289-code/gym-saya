@@ -999,8 +999,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
 /* Kotak Split: besar, kaca, seperti tampilan awal */
 .latihan-screen .hero {
-  min-height: 138px;
-  padding: 28px 24px;
+  min-height: 104px;
+  margin: 0 20px;
+  padding: 18px 24px;
   border-radius: 32px;
   background:
     radial-gradient(130% 170% at 88% -35%, rgb(242 242 245 / .26), transparent 55%),
@@ -1010,11 +1011,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
   backdrop-filter: blur(20px) saturate(140%);
   box-shadow: var(--glass-shadow);
 }
-.latihan-screen .hero h1 { font-size: 34px; position: relative; z-index: 1; }
+.latihan-screen .hero h1 { font-size: 30px; position: relative; z-index: 1; }
 .latihan-screen .hero p, .latihan-screen .overload-badge { position: relative; z-index: 1; }
 
 /* Kotak Mulai Latihan: terpisah, lebar sama dengan kotak Split, lebih pendek */
-.workout-start { margin: 0 20px; }
+.workout-start { margin: 0 20px; box-sizing: border-box; }
 .start-workout-btn {
   width: 100%;
   min-height: 54px;
